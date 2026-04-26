@@ -11,5 +11,17 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID
 };
 
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app);
+let app;
+export let db = null;
+
+try {
+  // Only initialize if we have a real-looking API key (not the mock one)
+  if (firebaseConfig.apiKey && !firebaseConfig.apiKey.includes('MOCK')) {
+    app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+  } else {
+    console.warn("Using mock Firebase config. Firestore is disabled.");
+  }
+} catch (error) {
+  console.error("Firebase initialization error", error);
+}
